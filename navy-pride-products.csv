@@ -14,7 +14,7 @@ LNPHDY1-2-2,LNP 1-2 Color 2 Loc Fleece Pullover Hooded Sweatshirt,,,,,,,,,"fleec
 LNPMTNK1-2-2,LNP 1-2 Color 2 Loc Core Cotton Tank Top (Men's),,,,,,,,,"core cotton tank top (men's) 1-2 color, 2 loc",YES,APPAREL,GRID_TEE,MTNK,1-2,2,,YES,LNPMTNK1-2-2-S,LNPMTNK1-2-2-M,LNPMTNK1-2-2-L,LNPMTNK1-2-2-XL,LNPMTNK1-2-2-XX
 LNPLTNK1-2-2,LNP 1-2 Color 2 Loc Women's Core Cotton Tank Top,,,,,,,,,"women's core cotton tank top 1-2 color, 2 loc",YES,APPAREL,GRID_TEE,LTNK,1-2,2,,YES,LNPLTNK1-2-2-S,LNPLTNK1-2-2-M,LNPLTNK1-2-2-L,LNPLTNK1-2-2-XL,LNPLTNK1-2-2-XX
 LNPTEE3-5-1,LNP 3-5 Color 1 Loc Core Cotton Tee,,,,,,,,,"core cotton tee 3-5 color, 1 loc",YES,APPAREL,GRID_TEE,TEE,3-5,1,,YES,LNPTEE3-5-1-S,LNPTEE3-5-1-M,LNPTEE3-5-1-L,LNPTEE3-5-1-XL,LNPTEE3-5-1-XX
-LNPLS3-5-1,LNP 3-5 Color 1 Loc Long Sleeve Core Cotton Tee,,,,,,,,,"long sleeve core cotton tee 3-5 color, 1 loc",YES,APPAREL,GRID_TEE,LS,3-5,1,,YES,LNPLS3-5-1-SM,,LNPLS3-5-1-L,LNPLS3-5-1-XL,LNPLS3-5-1-XX
+LNPLS3-5-1,LNP 3-5 Color 1 Loc Long Sleeve Core Cotton Tee,,,,,,,,,"long sleeve core cotton tee 3-5 color, 1 loc",YES,APPAREL,GRID_TEE,LS,3-5,1,,YES,LNPLS3-5-1-S,LNPLS3-5-1-M,LNPLS3-5-1-L,LNPLS3-5-1-XL,LNPLS3-5-1-XX
 LNPMW3-5-1,LNP 3-5 Color 1 Loc Performance Blend Tee (Moisture Wick),,,,,,,,,"performance blend tee (moisture wick) 3-5 color, 1 loc",YES,APPAREL,GRID_TEE,MW,3-5,1,,YES,LNPMW3-5-1-S,LNPMW3-5-1-M,LNPMW3-5-1-L,LNPMW3-5-1-XL,LNPMW3-5-1-XX
 LNPFLC3-5-1,LNP 3-5 Color 1 Loc Fleece Crewneck Sweatshirt,,,,,,,,,"fleece crewneck sweatshirt 3-5 color, 1 loc",YES,APPAREL,GRID_TEE,FLC,3-5,1,,YES,LNPFLC3-5-1-S,LNPFLC3-5-1-M,LNPFLC3-5-1-L,LNPFLC3-5-1-XL,LNPFLC3-5-1-XX
 LNPHDY3-5-1,LNP 3-5 Color 1 Loc Fleece Pullover Hooded Sweatshirt,,,,,,,,,"fleece pullover hooded sweatshirt 3-5 color, 1 loc",YES,APPAREL,GRID_TEE,HDY,3-5,1,,YES,LNPHDY3-5-1-S,LNPHDY3-5-1-M,LNPHDY3-5-1-L,LNPHDY3-5-1-XL,LNPHDY3-5-1-XX
@@ -71,8 +71,8 @@ LNPVD3.5,"LNP 3.5"" X 3.5"" VINYL DECAL",,,,,,,,,"lnp 3.5"" x 3.5"" vinyl decal"
 LNPVD6,"LNP 6"" X 6"" VINYL DECAL",,,,,,,,,"lnp 6"" x 6"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,LNPVD6,,,,
 LNPVD6X2,"LNP 6.5"" X 2.5"" VINYL DECAL",,,,,,,,,"lnp 6.5"" x 2.5"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,LNPVD6X2,,,,
 LNPVD10,"LNP 10"" X 3.5"" VINYL DECAL",,,,,,,,,"lnp 10"" x 3.5"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,LNPVD10,,,,
-LNPVD12x6,"LNP 12"" X 6"" VINYL DECAL",,,,,,,,,"lnp 12"" x 6"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,LNPVD12x6,,,,
-LNPVD12x12,"LNP 12"" X 12"" VINYL DECAL",,,,,,,,,"lnp 12"" x 12"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,LNPVD12x12,,,,
+LNPVD12x6,"LNP 12"" X 6"" VINYL DECAL",,,,,,,,,"lnp 12"" x 6"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,LNPVD12X6,,,,
+LNPVD12x12,"LNP 12"" X 12"" VINYL DECAL",,,,,,,,,"lnp 12"" x 12"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,LNPVD12X12,,,,
 LNPVD20T,"LNP 20"" X 2.5"" VINYL DECAL",,,,,,,,,"lnp 20"" x 2.5"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,LNPVD20T,,,,
 LNPVD3SM,"LNP 3"" X 3"" SPECIALTY MATERIAL DECAL",,,,,,,,,"lnp 3"" x 3"" specialty material decal",YES,DECALS,HARDGOOD,,,,,YES,LNPVD3SM,,,,
 LNPVD6SM,"LNP 6"" X 6"" SPECIALTY MATERIAL DECAL",,,,,,,,,"lnp 6"" x 6"" specialty material decal",YES,DECALS,HARDGOOD,,,,,YES,LNPVD6SM,,,,

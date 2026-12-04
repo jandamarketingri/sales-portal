@@ -14,7 +14,7 @@ SVNHDY1-2-2,SVN 1-2 Color 2 Loc Fleece Pullover Hooded Sweatshirt,,,,,,,,,"fleec
 SVNMTNK1-2-2,SVN 1-2 Color 2 Loc Core Cotton Tank Top (Men's),,,,,,,,,"core cotton tank top (men's) 1-2 color, 2 loc",YES,APPAREL,GRID_TEE,MTNK,1-2,2,,YES,SVNMTNK1-2-2-S,SVNMTNK1-2-2-M,SVNMTNK1-2-2-L,SVNMTNK1-2-2-XL,SVNMTNK1-2-2-XX
 SVNLTNK1-2-2,SVN 1-2 Color 2 Loc Women's Core Cotton Tank Top,,,,,,,,,"women's core cotton tank top 1-2 color, 2 loc",YES,APPAREL,GRID_TEE,LTNK,1-2,2,,YES,SVNLTNK1-2-2-S,SVNLTNK1-2-2-M,SVNLTNK1-2-2-L,SVNLTNK1-2-2-XL,SVNLTNK1-2-2-XX
 SVNTEE3-5-1,SVN 3-5 Color 1 Loc Core Cotton Tee,,,,,,,,,"core cotton tee 3-5 color, 1 loc",YES,APPAREL,GRID_TEE,TEE,3-5,1,,YES,SVNTEE3-5-1-S,SVNTEE3-5-1-M,SVNTEE3-5-1-L,SVNTEE3-5-1-XL,SVNTEE3-5-1-XX
-SVNLS3-5-1,SVN 3-5 Color 1 Loc Long Sleeve Core Cotton Tee,,,,,,,,,"long sleeve core cotton tee 3-5 color, 1 loc",YES,APPAREL,GRID_TEE,LS,3-5,1,,YES,SVNLS3-5-1-SM,,SVNLS3-5-1-L,SVNLS3-5-1-XL,SVNLS3-5-1-XX
+SVNLS3-5-1,SVN 3-5 Color 1 Loc Long Sleeve Core Cotton Tee,,,,,,,,,"long sleeve core cotton tee 3-5 color, 1 loc",YES,APPAREL,GRID_TEE,LS,3-5,1,,YES,SVNLS3-5-1-S,SVNLS3-5-1-M,SVNLS3-5-1-L,SVNLS3-5-1-XL,SVNLS3-5-1-XX
 SVNMW3-5-1,SVN 3-5 Color 1 Loc Performance Blend Tee (Moisture Wick),,,,,,,,,"performance blend tee (moisture wick) 3-5 color, 1 loc",YES,APPAREL,GRID_TEE,MW,3-5,1,,YES,SVNMW3-5-1-S,SVNMW3-5-1-M,SVNMW3-5-1-L,SVNMW3-5-1-XL,SVNMW3-5-1-XX
 SVNFLC3-5-1,SVN 3-5 Color 1 Loc Fleece Crewneck Sweatshirt,,,,,,,,,"fleece crewneck sweatshirt 3-5 color, 1 loc",YES,APPAREL,GRID_TEE,FLC,3-5,1,,YES,SVNFLC3-5-1-S,SVNFLC3-5-1-M,SVNFLC3-5-1-L,SVNFLC3-5-1-XL,SVNFLC3-5-1-XX
 SVNHDY3-5-1,SVN 3-5 Color 1 Loc Fleece Pullover Hooded Sweatshirt,,,,,,,,,"fleece pullover hooded sweatshirt 3-5 color, 1 loc",YES,APPAREL,GRID_TEE,HDY,3-5,1,,YES,SVNHDY3-5-1-S,SVNHDY3-5-1-M,SVNHDY3-5-1-L,SVNHDY3-5-1-XL,SVNHDY3-5-1-XX
@@ -71,8 +71,8 @@ SVNVD3.5,"SVN 3.5"" X 3.5"" VINYL DECAL",,,,,,,,,"svn 3.5"" x 3.5"" vinyl decal"
 SVNVD6,"SVN 6"" X 6"" VINYL DECAL",,,,,,,,,"svn 6"" x 6"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,SVNVD6,,,,
 SVNVD6X2,"SVN 6.5"" X 2.5"" VINYL DECAL",,,,,,,,,"svn 6.5"" x 2.5"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,SVNVD6X2,,,,
 SVNVD10,"SVN 10"" X 3.5"" VINYL DECAL",,,,,,,,,"svn 10"" x 3.5"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,SVNVD10,,,,
-SVNVD12x6,"SVN 12"" X 6"" VINYL DECAL",,,,,,,,,"svn 12"" x 6"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,SVNVD12x6,,,,
-SVNVD12x12,"SVN 12"" X 12"" VINYL DECAL",,,,,,,,,"svn 12"" x 12"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,SVNVD12x12,,,,
+SVNVD12x6,"SVN 12"" X 6"" VINYL DECAL",,,,,,,,,"svn 12"" x 6"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,SVNVD12X6,,,,
+SVNVD12x12,"SVN 12"" X 12"" VINYL DECAL",,,,,,,,,"svn 12"" x 12"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,SVNVD12X12,,,,
 SVNVD20T,"SVN 20"" X 2.5"" VINYL DECAL",,,,,,,,,"svn 20"" x 2.5"" vinyl decal",YES,DECALS,HARDGOOD,,,,,YES,SVNVD20T,,,,
 SVNVD3SM,"SVN 3"" X 3"" SPECIALTY MATERIAL DECAL",,,,,,,,,"svn 3"" x 3"" specialty material decal",YES,DECALS,HARDGOOD,,,,,YES,SVNVD3SM,,,,
 SVNVD6SM,"SVN 6"" X 6"" SPECIALTY MATERIAL DECAL",,,,,,,,,"svn 6"" x 6"" specialty material decal",YES,DECALS,HARDGOOD,,,,,YES,SVNVD6SM,,,,

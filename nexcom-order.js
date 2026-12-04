@@ -212,12 +212,17 @@ function buildProducts(rows) {
     }
 }
 
-// SKUs as the ERP has them, where the products sheet spells them another way.
-// The ERP takes no spaces and at most 15 characters.
-var ERP_SKU_FIX = { 'SVN024-6146 ASST': 'SVN024-6146-AST', 'LNP024-6146 ASST': 'LNP024-6146-AST' };
+// SKUs as the ERP has them, where the products sheet spells them another way
+// (Item_Aliases.xlsx, Dec 4 2026: the item codes built into the ERP).
+var ERP_SKU_FIX = { 'SVN024-6146 ASST': 'SVN024-6146-AST', 'LNP024-6146 ASST': 'LNP024-6146 AST' };
 function erpSku(sku) {
     sku = String(sku || '').trim();
     return ERP_SKU_FIX[sku.toUpperCase()] || sku;
+}
+/** The SKU an order line sends: the ERP item code for that item and size (rin-data.js), else the sheet's. */
+function systemSku(style, size, sku) {
+    var hit = typeof rinEntry === 'function' ? rinEntry(style, size, sku) : null;
+    return hit && hit[3] ? String(hit[3]) : erpSku(sku);
 }
 
 function garmentLabel(key) {
@@ -980,6 +985,11 @@ function rinFor(style, size, sku) {
 function rinEntry(style, size, sku) {
     var data = window.RIN_DATA || {}, d = data[style];
     if (!d) { var k = Object.keys(data).filter(function (x) { return x.toUpperCase() === String(style || '').toUpperCase(); })[0]; d = k && data[k]; }
+    if (!d && sku) {   // listed under another style name (e.g. the 3.5" magnet: MAG-SM in the catalog, MAG in the RIN data)
+        var w = String(sku).toUpperCase();
+        var k2 = Object.keys(data).filter(function (x) { return (data[x].r || []).some(function (r) { return String(r[3] || '').toUpperCase() === w; }); })[0];
+        d = k2 && data[k2];
+    }
     if (!d || !d.r) return null;
     var want = String(sku || '').toUpperCase(), sz = String(size || '').toUpperCase();
     if (sz === '2XL' || sz === 'XX') sz = 'XXL';
@@ -1004,7 +1014,7 @@ function addGridToCart(garmentType) {
         if (qty > 0 && tier.skus[sz]) {
             cart.push({
                 productName: garmentLabel(garmentType) + ' — ' + tier.colorRange + ' Color/' + tier.locCount + ' Loc',
-                sku: tier.skus[sz], rin: rinFor(tier.baseSKU, sz, tier.skus[sz]), size: sz, quantity: qty,
+                sku: systemSku(tier.baseSKU, sz, tier.skus[sz]), rin: rinFor(tier.baseSKU, sz, tier.skus[sz]), size: sz, quantity: qty,
                 category: 'APPAREL', isCustom: true,
                 style: tier.baseSKU, styleDesc: tier.description,
                 color: st.color, artId: st.art ? (st.art.erpId || st.art.id) : '', artLabel: st.art ? (st.art.source === 'catalog' ? 'Catalog design: ' : '') + st.art.label : '',
@@ -1100,7 +1110,7 @@ function addHardgoodToCart(key) {
     var qty = parseInt($('#qty-' + key).val()) || 0;
     if (qty === 0) { alert('Please enter a quantity.'); return; }
     cart.push({
-        productName: rec.baseSKU, sku: rec.skus.OS || rec.baseSKU, rin: rinFor(rec.baseSKU, 'OS', rec.skus.OS || rec.baseSKU), size: 'OS', quantity: qty,
+        productName: rec.baseSKU, sku: systemSku(rec.baseSKU, 'OS', rec.skus.OS || rec.baseSKU), rin: rinFor(rec.baseSKU, 'OS', rec.skus.OS || rec.baseSKU), size: 'OS', quantity: qty,
         category: rec.category, isCustom: rec.requiresArt,
         style: rec.baseSKU, styleDesc: rec.description,
         color: hardgoodColorValue(st), artId: st.art ? (st.art.erpId || st.art.id) : '', artLabel: st.art ? (st.art.source === 'catalog' ? 'Catalog design: ' : '') + st.art.label : '',
