@@ -142,7 +142,7 @@ function portalRoleTag(role, onDark) {
 
 <main class="page-body">
     <div class="page-title">Order Tracker</div>
-    <div class="page-subtitle">Every NEXCOM order, and how far along it is. Click an order to record when the blanks were ordered, when it went to the printer, or when it went to the vendor, and to see the blanks an apparel order needs.</div>
+    <div class="page-subtitle">Every NEXCOM order, and how far along it is. Click an order to record when the blanks were ordered, when the print order was placed, or when it went to the vendor, and to see the blanks an apparel order needs.</div>
 
     <div class="stages" id="stages"></div>
     <div class="filters">
@@ -169,8 +169,8 @@ var API_URL = 'https://blue-silence-0a95.will1298.workers.dev/nexcom';
 // Where each order is, from the dates entered (see stageOf).
 var STAGES = [
     { key: 'new',     label: 'Not started',                        color: '#9a9890' },
-    { key: 'blanks',  label: 'Blanks ordered, not sent to printer', color: '#667eea' },
-    { key: 'printer', label: 'Sent to printer, blanks not ordered', color: '#b45309' },
+    { key: 'blanks',  label: 'Blanks ordered, printer not ordered', color: '#667eea' },
+    { key: 'printer', label: 'Printer ordered, blanks not ordered', color: '#b45309' },
     { key: 'partial', label: 'Partly done (other)',                color: '#8a5cc4', hideEmpty: true },
     { key: 'done',    label: 'All dates filled in',                color: '#2e7d32' },
     { key: 'art',     label: 'Waiting on art approval',            color: '#c58b00' },
@@ -178,7 +178,7 @@ var STAGES = [
 ];
 var STEPS = [
     { key: 'blanks',  label: 'Blanks ordered',  short: 'Blanks',  hint: 'The blanks were ordered from SanMar.' },
-    { key: 'printer', label: 'Sent to printer', short: 'Printer', hint: 'The blanks went to the printer to be printed.' },
+    { key: 'printer', label: 'Printer order placed', short: 'Printer', hint: 'The print order was placed with the printer.' },
     { key: 'vendor',  label: 'Sent to vendor',  short: 'Vendor',  hint: 'The non-apparel items were ordered from the vendor.' }
 ];
 var CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
