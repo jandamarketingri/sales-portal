@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Order Tracker - NEXCOM - Sales Portal</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <script src="https://ajax.googleapis.com/ajax/libs/jquery/3.5.1/jquery.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+        :root {
+            --bg: #f5f4f0; --surface: #ffffff; --surface-2: #fafaf8; --border: #e2e0d8;
+            --text: #1a1a18; --text-muted: #6f6d66; --accent: #667eea; --accent2: #764ba2; --accent-soft: #f0f4ff;
+            --grad: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --success: #2e7d32; --success-bg: #e8f5e9; --warning: #9a4a06; --warning-bg: #fff8e1;
+            --error: #c62828; --error-bg: #ffebee; --shadow: 0 2px 12px rgba(0,0,0,0.07); --radius: 10px;
+        }
+        body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); min-height: 100vh; }
+        a { color: var(--accent); }
+        button, input, select, textarea { font-family: 'DM Sans', sans-serif; }
+        .portal-header {
+            background: var(--grad); color: white; padding: 0 32px; display: flex; align-items: center;
+            justify-content: space-between; height: 64px; position: sticky; top: 0; z-index: 100;
+            box-shadow: 0 2px 16px rgba(102,126,234,0.3);
+        }
+        .portal-header .logo-area { display: flex; align-items: center; gap: 14px; }
+        .portal-header img.logo { max-height: 38px; max-width: 120px; object-fit: contain; }
+        .portal-header h1 { font-size: 17px; font-weight: 600; }
+        .header-right { display: flex; align-items: center; gap: 14px; }
+        .rep-badge { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 20px; padding: 5px 14px; font-size: 13px; font-weight: 500; }
+        .btn-back { background: rgba(255,255,255,0.15); border: 1px solid rgba(255,255,255,0.35); color: white; padding: 7px 16px; border-radius: 6px; font-size: 13px; font-weight: 500; text-decoration: none; }
+        @media (max-width: 600px) { .portal-header { padding: 0 16px; } .rep-badge { display: none; } .portal-header h1 { font-size: 15px; } }
+
+        .page-body { max-width: 1100px; margin: 0 auto; padding: 32px 24px 80px; }
+        @media (max-width: 600px) { .page-body { padding: 22px 16px 80px; } }
+        .page-title { font-size: 26px; font-weight: 600; letter-spacing: -0.5px; }
+        .page-subtitle { color: var(--text-muted); font-size: 14px; margin: 4px 0 22px; line-height: 1.5; }
+
+        .stages { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 16px; }
+        .stage {
+            text-align: left; background: var(--surface); border: 1.5px solid var(--border); border-radius: var(--radius);
+            padding: 12px 14px; cursor: pointer; display: flex; flex-direction: column; gap: 4px; min-height: 76px;
+        }
+        .stage:hover { border-color: var(--accent); }
+        .stage.active { border-color: var(--accent2); box-shadow: 0 0 0 3px rgba(118,75,162,0.12); }
+        .stage .n { font-family: 'DM Mono', monospace; font-size: 24px; font-weight: 500; line-height: 1; }
+        .stage .l { font-size: 12.5px; color: var(--text-muted); line-height: 1.3; }
+        .stage .dot { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 6px; vertical-align: 1px; }
+
+        .filters { display: flex; gap: 10px; align-items: center; margin-bottom: 16px; flex-wrap: wrap; }
+        .filters input, .filters select { padding: 9px 12px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; background: var(--surface); outline: none; color: var(--text); }
+        .filters input[type="search"] { flex: 1; min-width: 220px; }
+        .filters input:focus, .filters select:focus { border-color: var(--accent); }
+
+        .order { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); box-shadow: var(--shadow); margin-bottom: 10px; overflow: hidden; }
+        .order.open { border-color: #c9bfe0; }
+        .order-head { display: grid; grid-template-columns: 1fr auto; gap: 8px 16px; padding: 14px 18px; cursor: pointer; width: 100%; background: none; border: none; text-align: left; color: inherit; }
+        .order-head:hover { background: var(--surface-2); }
+        .po { font-family: 'DM Mono', monospace; font-size: 15px; font-weight: 500; }
+        .tag { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 11px; font-weight: 600; background: #f1eaf7; color: var(--accent2); margin-left: 6px; vertical-align: 2px; }
+        .tag.grey { background: #eeede8; color: var(--text-muted); }
+        .tag.wait { background: var(--warning-bg); color: var(--warning); }
+        .order-store { font-size: 14.5px; font-weight: 600; margin-top: 3px; }
+        .order-meta { font-size: 12.5px; color: var(--text-muted); margin-top: 3px; display: flex; flex-wrap: wrap; gap: 4px 14px; }
+        .head-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+        .steps { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+        .step { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 12px; font-size: 12px; font-weight: 600; white-space: nowrap; background: #eeede8; color: var(--text-muted); }
+        .step.done { background: var(--success-bg); color: var(--success); }
+        .step svg { width: 12px; height: 12px; }
+        .due { font-size: 12px; font-weight: 700; padding: 2px 9px; border-radius: 10px; }
+        .due.soon { background: var(--warning-bg); color: var(--warning); }
+        .due.late { background: var(--error-bg); color: var(--error); }
+        .chev { width: 18px; height: 18px; color: var(--text-muted); transition: transform .15s; flex: none; }
+        .order.open .chev { transform: rotate(180deg); }
+        @media (max-width: 700px) { .order-head { grid-template-columns: 1fr; } .head-right { align-items: flex-start; } .steps { justify-content: flex-start; } }
+
+        .order-body { border-top: 1px solid var(--border); padding: 16px 18px 18px; display: none; flex-direction: column; gap: 18px; background: var(--surface-2); }
+        .order.open .order-body { display: flex; }
+        .sec-title { font-size: 12px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: var(--text-muted); margin-bottom: 8px; }
+        .dates { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px; }
+        .date-field { background: var(--surface); border: 1.5px solid var(--border); border-radius: 8px; padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; }
+        .date-field.filled { border-color: #b7dcb9; }
+        .date-field label { font-size: 13px; font-weight: 600; }
+        .date-field .hint { font-size: 12px; color: var(--text-muted); }
+        .date-row { display: flex; gap: 6px; align-items: center; }
+        .date-row input { flex: 1; min-width: 0; padding: 8px 10px; border: 1.5px solid var(--border); border-radius: 6px; font-size: 14px; color: var(--text); background: white; }
+        .date-row input:focus { border-color: var(--accent); outline: none; }
+        .mini { padding: 7px 10px; border-radius: 6px; border: 1.5px solid var(--border); background: white; font-size: 12.5px; font-weight: 600; cursor: pointer; color: var(--text); white-space: nowrap; }
+        .mini:hover { border-color: var(--accent); color: var(--accent); }
+        textarea.notes { width: 100%; min-height: 60px; padding: 9px 11px; border: 1.5px solid var(--border); border-radius: 8px; font-size: 14px; resize: vertical; margin-top: 12px; color: var(--text); }
+        textarea.notes:focus { border-color: var(--accent); outline: none; }
+        .save-row { display: flex; align-items: center; gap: 12px; margin-top: 10px; flex-wrap: wrap; }
+        .btn-primary { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; border: none; background: var(--grad); color: white; box-shadow: 0 3px 12px rgba(102,126,234,0.3); }
+        .btn-primary:disabled { opacity: .6; cursor: default; }
+        .saved-by { font-size: 12.5px; color: var(--text-muted); }
+
+        .tbl-wrap { overflow-x: auto; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+        table { width: 100%; border-collapse: collapse; font-size: 13px; }
+        th { text-align: left; font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-muted); font-weight: 700; padding: 8px 10px; border-bottom: 1.5px solid var(--border); background: var(--surface-2); white-space: nowrap; }
+        td { padding: 8px 10px; border-bottom: 1px solid #efeee9; vertical-align: top; }
+        tr:last-child td { border-bottom: none; }
+        th.c, td.c { text-align: center; font-family: 'DM Mono', monospace; }
+        th.n, td.n { text-align: right; font-family: 'DM Mono', monospace; white-space: nowrap; }
+        td.mono { font-family: 'DM Mono', monospace; font-size: 12.5px; }
+        td.total, th.total { font-weight: 700; background: #f6f4fb; }
+        .sub { color: var(--text-muted); font-size: 12px; }
+        .warn-line { font-size: 12.5px; color: var(--warning); margin-top: 6px; }
+
+        .state-box { text-align: center; padding: 56px 20px; color: var(--text-muted); background: var(--surface); border: 1px dashed var(--border); border-radius: var(--radius); }
+        .state-box .icon { font-size: 32px; margin-bottom: 10px; }
+        .state-box p { font-size: 14px; line-height: 1.6; }
+        .spinner { width: 28px; height: 28px; border: 3px solid #e0e0f5; border-top-color: var(--accent); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+        mark { background: #fff1a8; color: inherit; padding: 0 1px; border-radius: 2px; }
+        .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); background: #1a1a18; color: white; padding: 10px 18px; border-radius: 8px; font-size: 14px; display: none; z-index: 200; box-shadow: 0 6px 20px rgba(0,0,0,.2); }
+        .toast.err { background: var(--error); }
+    </style>
+<script>
+function portalRoleLabel(role) {
+    var r = String(role || '').trim(), k = r.toLowerCase();
+    if (!k || k === 'user') return 'Sales Rep';
+    return { 'admin': 'Admin', 'art admin': 'Art Admin', 'art': 'Art', 'licensing': 'Licensing' }[k] || r;
+}
+function portalRoleTag(role, onDark) {
+    var t = portalRoleLabel(role).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+    return '<span class="portal-role-tag" style="display:inline-block;margin-left:7px;padding:1px 8px;border-radius:10px;font-size:11px;font-weight:700;letter-spacing:.2px;vertical-align:1px;' +
+        (onDark ? 'background:rgba(255,255,255,.25);color:#fff;' : 'background:#f1eaf7;color:#764ba2;') + '">' + t + '</span>';
+}
+</script>
+</head>
+<body>
+
+<header class="portal-header">
+    <div class="logo-area">
+        <img class="logo" src="nex-logo.jpg" alt="NEXCOM" onerror="this.style.display='none'">
+        <h1>Order Tracker</h1>
+    </div>
+    <div class="header-right">
+        <span class="rep-badge" id="repBadge"></span>
+        <a class="btn-back" href="nexcom-hub.html">← NEXCOM Hub</a>
+    </div>
+</header>
+
+<main class="page-body">
+    <div class="page-title">Order Tracker</div>
+    <div class="page-subtitle">Every NEXCOM order, and how far along it is. Click an order to record when the blanks were ordered, when it went to the printer, or when it went to the vendor, and to see the blanks an apparel order needs.</div>
+
+    <div class="stages" id="stages"></div>
+    <div class="filters">
+        <input type="search" id="search" placeholder="Search by PO, store, rep, SKU, RIN or art #…">
+        <select id="catalog" aria-label="Catalog">
+            <option value="">Both catalogs</option>
+            <option value="Souvenirs">Souvenir</option>
+            <option value="Local Navy Pride">Local Navy Pride</option>
+        </select>
+        <select id="sort" aria-label="Sort">
+            <option value="ship">Begin ship date, soonest first</option>
+            <option value="new">Newest orders first</option>
+            <option value="old">Oldest orders first</option>
+        </select>
+    </div>
+
+    <div id="list"><div class="state-box"><div class="spinner"></div><p>Loading orders…</p></div></div>
+</main>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>
+var API_URL = 'https://blue-silence-0a95.will1298.workers.dev/nexcom';
+
+// Where each order is, from the dates entered (see stageOf).
+var STAGES = [
+    { key: 'new',     label: 'Not started',                        color: '#9a9890' },
+    { key: 'blanks',  label: 'Blanks ordered, not sent to printer', color: '#667eea' },
+    { key: 'printer', label: 'Sent to printer, blanks not ordered', color: '#b45309' },
+    { key: 'partial', label: 'Partly done (other)',                color: '#8a5cc4', hideEmpty: true },
+    { key: 'done',    label: 'All dates filled in',                color: '#2e7d32' },
+    { key: 'art',     label: 'Waiting on art approval',            color: '#c58b00' },
+    { key: 'all',     label: 'All orders',                         color: '#1a1a18' }
+];
+var STEPS = [
+    { key: 'blanks',  label: 'Blanks ordered',  short: 'Blanks',  hint: 'The blanks were ordered from SanMar.' },
+    { key: 'printer', label: 'Sent to printer', short: 'Printer', hint: 'The blanks went to the printer to be printed.' },
+    { key: 'vendor',  label: 'Sent to vendor',  short: 'Vendor',  hint: 'The non-apparel items were ordered from the vendor.' }
+];
+var CHECK = '<svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 8.5l3.2 3L13 4.5"/></svg>';
+var CHEV = '<svg class="chev" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M5 7.5l5 5 5-5"/></svg>';
+
+var auth = null, orders = [], sizes = ['S', 'M', 'L', 'XL', '2XL'], stage = 'new', openPOs = {};
+
+function esc(s) { return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
+function toast(msg, err) {
+    $('#toast').text(msg).toggleClass('err', !!err).stop(true, true).fadeIn(150);
+    clearTimeout(toast.t); toast.t = setTimeout(function () { $('#toast').fadeOut(300); }, err ? 5000 : 2500);
+}
+function api(body) {
+    body.email = auth.email; body.token = auth.token || '';
+    return fetch(API_URL, { method: 'POST', body: JSON.stringify(body) }).then(function (r) { return r.json(); });
+}
+function ymdToday() { var d = new Date(); return d.getFullYear() + '-' + ('0' + (d.getMonth() + 1)).slice(-2) + '-' + ('0' + d.getDate()).slice(-2); }
+function niceDate(ymd) { var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd || ''); return m ? m[2] + '/' + m[3] + '/' + m[1].slice(2) : ''; }
+function parseMDY(s) { var m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(s || ''); return m ? new Date(+m[3], +m[1] - 1, +m[2]) : null; }
+
+$(function () {
+    try { auth = JSON.parse(sessionStorage.getItem('salesPortalAuth')); } catch (e) {}
+    if (!auth || !auth.email) { window.location.href = 'login.html'; return; }
+    $('#repBadge').text(auth.name || auth.email).append(portalRoleTag(auth.role, true));
+    try { stage = localStorage.getItem('nxTrackerStage') || stage; $('#sort').val(localStorage.getItem('nxTrackerSort') || 'ship'); } catch (e) {}
+    $('#stages').on('click', '.stage', function () {
+        stage = $(this).data('key');
+        try { localStorage.setItem('nxTrackerStage', stage); } catch (e) {}
+        render();
+    });
+    $('#search').on('input', render);
+    $('#catalog').on('change', render);
+    $('#sort').on('change', function () { try { localStorage.setItem('nxTrackerSort', this.value); } catch (e) {} render(); });
+    $('#list').on('click', '.order-head', function () {
+        var po = $(this).closest('.order').data('po');
+        openPOs[po] = !openPOs[po];
+        $(this).closest('.order').toggleClass('open', !!openPOs[po]).find('.order-head').attr('aria-expanded', !!openPOs[po]);
+    });
+    $('#list').on('click', '.js-today', function () { $(this).siblings('input').val(ymdToday()).trigger('input'); });
+    $('#list').on('click', '.js-clear', function () { $(this).siblings('input').val('').trigger('input'); });
+    $('#list').on('input', '.date-row input', function () { $(this).closest('.date-field').toggleClass('filled', !!this.value); });
+    $('#list').on('click', '.js-save', save);
+    load();
+});
+
+function load() {
+    api({ action: 'nxTracker' }).then(function (r) {
+        if (r && r.sessionExpired) {
+            $('#list').html('<div class="state-box"><div class="icon">🔒</div><p>Your login has expired.<br><a href="login.html" onclick="sessionStorage.removeItem(\'salesPortalAuth\')">Log in again</a>.</p></div>');
+            return;
+        }
+        if (!r || !r.success) { $('#list').html('<div class="state-box"><div class="icon">⚠️</div><p>' + esc((r && r.message) || 'Could not load the orders.') + '</p></div>'); return; }
+        orders = r.orders || [];
+        if (r.sizes) sizes = r.sizes;
+        render();
+    }).catch(function () {
+        $('#list').html('<div class="state-box"><div class="icon">⚠️</div><p>Could not reach the server. <a href="#" onclick="load();return false;">Try again</a>.</p></div>');
+    });
+}
+
+/** Which steps this order needs, and where it stands. */
+function needed(o) { return STEPS.filter(function (s) { return o.needs[s.key]; }); }
+function stageOf(o) {
+    if (o.status === 'Awaiting Art') return 'art';
+    var need = needed(o), filled = need.filter(function (s) { return o.dates[s.key]; });
+    if (!filled.length) return 'new';
+    if (filled.length === need.length) return 'done';
+    if (o.needs.blanks && o.dates.blanks && !o.dates.printer) return 'blanks';
+    if (o.needs.blanks && o.dates.printer && !o.dates.blanks) return 'printer';
+    return 'partial';   // e.g. the apparel is done but the vendor date isn't, or the reverse
+}
+
+function searchText(o) {
+    return [o.po, o.storeName, o.shipTo, o.repName, o.catalog, o.artRequestId, o.notes]
+        .concat(o.lines.map(function (l) { return [l.rin, l.sku, l.description, l.color, l.artNumber].join(' '); })).join(' ').toLowerCase();
+}
+
+function render() {
+    var q = $.trim($('#search').val()).toLowerCase(), cat = $('#catalog').val();
+    var base = orders.filter(function (o) {
+        if (cat && o.catalog !== cat) return false;
+        return !q || searchText(o).indexOf(q) !== -1;
+    });
+    base.forEach(function (o) { o._stage = stageOf(o); });
+    var counts = {};
+    base.forEach(function (o) { counts[o._stage] = (counts[o._stage] || 0) + 1; });
+    counts.all = base.length;
+    if (stage === 'partial' && !counts.partial) stage = 'new';
+    $('#stages').html(STAGES.filter(function (s) { return !s.hideEmpty || counts[s.key]; }).map(function (s) {
+        return '<button type="button" class="stage' + (s.key === stage ? ' active' : '') + '" data-key="' + s.key + '" aria-pressed="' + (s.key === stage) + '">' +
+            '<span class="n">' + (counts[s.key] || 0) + '</span><span class="l"><span class="dot" style="background:' + s.color + '"></span>' + esc(s.label) + '</span></button>';
+    }).join(''));
+
+    var shown = stage === 'all' ? base : base.filter(function (o) { return o._stage === stage; });
+    var sort = $('#sort').val();
+    shown.sort(function (a, b) {
+        if (sort === 'ship') {
+            var x = parseMDY(a.beginShip), y = parseMDY(b.beginShip);
+            return (x ? x.getTime() : 9e15) - (y ? y.getTime() : 9e15) || String(a.po).localeCompare(String(b.po));
+        }
+        var d = String(b.placed).localeCompare(String(a.placed));
+        return sort === 'old' ? -d : d;
+    });
+
+    if (!orders.length) { $('#list').html('<div class="state-box"><div class="icon">📦</div><p>No NEXCOM orders yet.</p></div>'); return; }
+    if (!shown.length) {
+        var lbl = (STAGES.filter(function (s) { return s.key === stage; })[0] || {}).label || '';
+        $('#list').html('<div class="state-box"><div class="icon">🔍</div><p>No orders' + (stage !== 'all' ? ' in “' + esc(lbl) + '”' : '') +
+            (q ? ' match “' + esc(q) + '”' : '') + '.</p></div>');
+        return;
+    }
+    $('#list').html(shown.map(orderHtml).join(''));
+}
+
+function hl(s, q) {
+    s = esc(s);
+    if (!q) return s;
+    var i = s.toLowerCase().indexOf(esc(q));
+    return i === -1 ? s : s.slice(0, i) + '<mark>' + s.slice(i, i + esc(q).length) + '</mark>' + s.slice(i + esc(q).length);
+}
+
+function dueHtml(o) {
+    if (o._stage === 'done' || o._stage === 'art') return '';
+    var today = new Date(); today.setHours(0, 0, 0, 0);
+    var cancel = parseMDY(o.shipBy), begin = parseMDY(o.beginShip);
+    if (cancel && cancel < today) return '<span class="due late">Past the cancel date</span>';
+    if (begin) {
+        var days = Math.round((begin - today) / 86400000);
+        if (days <= 0) return '<span class="due late">Ship window open</span>';
+        if (days <= 21) return '<span class="due soon">Ships in ' + days + ' day' + (days === 1 ? '' : 's') + '</span>';
+    }
+    return '';
+}
+
+function orderHtml(o) {
+    var q = $.trim($('#search').val()).toLowerCase(), isOpen = !!openPOs[o.po];
+    var steps = needed(o).map(function (s) {
+        var d = o.dates[s.key];
+        return '<span class="step' + (d ? ' done' : '') + '">' + (d ? CHECK : '') + esc(s.short) + (d ? ' ' + esc(niceDate(d)) : '') + '</span>';
+    }).join('');
+    var h = '<div class="order' + (isOpen ? ' open' : '') + '" data-po="' + esc(o.po) + '">' +
+        '<button type="button" class="order-head" aria-expanded="' + isOpen + '"><div>' +
+        '<div><span class="po">' + hl(o.po, q) + '</span><span class="tag">' + esc(o.catalog || 'NEXCOM') + '</span>' +
+        (o.needs.blanks ? '<span class="tag grey">Apparel</span>' : '') + (o.needs.vendor ? '<span class="tag grey">Non-apparel</span>' : '') +
+        (o.status === 'Awaiting Art' ? '<span class="tag wait">Waiting on art</span>' : '') + '</div>' +
+        '<div class="order-store">' + hl(o.storeName, q) + (o.shipTo ? ' <span class="sub" style="font-weight:400;">(' + esc(o.shipTo) + ')</span>' : '') + '</div>' +
+        '<div class="order-meta"><span>Rep: ' + hl(o.repName || o.repEmail, q) + '</span><span>Placed ' + esc(o.placedText || '—') + '</span>' +
+        (o.beginShip ? '<span>Begin ship ' + esc(o.beginShip) + '</span>' : '') + (o.shipBy ? '<span>Cancel ' + esc(o.shipBy) + '</span>' : '') +
+        '<span>' + o.totalQty + ' pcs</span></div></div>' +
+        '<div class="head-right"><div class="steps">' + steps + CHEV + '</div>' + dueHtml(o) + '</div></button>' +
+        '<div class="order-body">' + datesHtml(o) + blanksHtml(o) + linesHtml(o, q) + '</div></div>';
+    return h;
+}
+
+function datesHtml(o) {
+    if (o.status === 'Awaiting Art') {
+        return '<div><div class="sec-title">Progress</div><p class="sub" style="font-size:13.5px;">This order is waiting on its art request (' +
+            '<a href="art-requests.html?id=' + encodeURIComponent(o.artRequestId) + '">' + esc(o.artRequestId) + '</a>' + (o.artStatus ? ', ' + esc(o.artStatus) : '') +
+            '). It’s released for filling once the art is approved.</p></div>';
+    }
+    var fields = needed(o).map(function (s) {
+        var id = 'd-' + s.key + '-' + o.po.replace(/[^A-Za-z0-9]/g, '');
+        return '<div class="date-field' + (o.dates[s.key] ? ' filled' : '') + '"><label for="' + id + '">' + esc(s.label) + '</label>' +
+            '<div class="date-row"><input type="date" id="' + id + '" data-step="' + s.key + '" value="' + esc(o.dates[s.key]) + '">' +
+            '<button type="button" class="mini js-today">Today</button><button type="button" class="mini js-clear" aria-label="Clear ' + esc(s.label) + '">Clear</button></div>' +
+            '<div class="hint">' + esc(s.hint) + '</div></div>';
+    }).join('');
+    var by = o.updatedBy ? 'Last updated by ' + esc(o.updatedBy) + (o.updatedAt ? ' on ' + esc(new Date(o.updatedAt).toLocaleDateString()) : '') : '';
+    return '<div><div class="sec-title">Progress</div><div class="dates">' + fields + '</div>' +
+        '<label class="sub" for="n-' + esc(o.po) + '" style="display:block;margin-top:12px;font-weight:600;">Notes (optional)</label>' +
+        '<textarea class="notes" id="n-' + esc(o.po) + '" style="margin-top:6px;" placeholder="e.g. SanMar order #, printer job #, backordered sizes">' + esc(o.notes) + '</textarea>' +
+        '<div class="save-row"><button type="button" class="btn-primary js-save">Save</button><span class="saved-by">' + by + '</span></div></div>';
+}
+
+function blanksHtml(o) {
+    if (!o.needs.blanks) return '';
+    var used = sizes.filter(function (z) { return o.blanks.some(function (b) { return b.sizes[z]; }); });
+    o.blanks.forEach(function (b) { Object.keys(b.sizes).forEach(function (z) { if (used.indexOf(z) === -1 && sizes.indexOf(z) === -1) used.push(z); }); });
+    var cols = sizes.concat(used.filter(function (z) { return sizes.indexOf(z) === -1; }));
+    var totals = {}, grand = 0;
+    o.blanks.forEach(function (b) { cols.forEach(function (z) { totals[z] = (totals[z] || 0) + (b.sizes[z] || 0); }); grand += b.total; });
+    return '<div><div class="sec-title">Blanks to order</div><div class="tbl-wrap"><table>' +
+        '<tr><th>Blank</th><th>Color</th>' + cols.map(function (z) { return '<th class="c">' + esc(z) + '</th>'; }).join('') + '<th class="c total">Total</th></tr>' +
+        o.blanks.map(function (b) {
+            return '<tr><td class="mono"><b>' + esc(b.blank) + '</b></td><td>' + (b.color ? esc(b.color) : '<span class="sub">no color on the order</span>') + '</td>' +
+                cols.map(function (z) { return '<td class="c">' + (b.sizes[z] || '') + '</td>'; }).join('') + '<td class="c total">' + b.total + '</td></tr>';
+        }).join('') +
+        (o.blanks.length > 1 ? '<tr><td colspan="2"><b>Total</b></td>' + cols.map(function (z) { return '<td class="c"><b>' + (totals[z] || '') + '</b></td>'; }).join('') + '<td class="c total">' + grand + '</td></tr>' : '') +
+        '</table></div>' +
+        (o.unknownApparel && o.unknownApparel.length ? '<div class="warn-line">No blank is listed for: ' + esc(o.unknownApparel.join(', ')) + '</div>' : '') + '</div>';
+}
+
+function linesHtml(o, q) {
+    return '<div><div class="sec-title">Order lines (' + o.lines.length + ')</div><div class="tbl-wrap"><table>' +
+        '<tr><th>Item</th><th>SKU</th><th>RIN</th><th>Size</th><th>Color</th><th>Art #</th><th class="n">Qty</th></tr>' +
+        o.lines.map(function (l) {
+            return '<tr><td>' + hl(l.description || l.sku, q) + (l.art ? '<div class="sub">' + esc(l.art) + '</div>' : '') + '</td>' +
+                '<td class="mono">' + hl(l.sku, q) + '</td><td class="mono">' + (l.rin ? hl(l.rin, q) : '<span class="sub">—</span>') + '</td>' +
+                '<td>' + esc(l.size || '—') + '</td><td>' + esc(l.color || '—') + '</td><td class="mono">' + (l.artNumber ? hl(l.artNumber, q) : '—') + '</td>' +
+                '<td class="n">' + l.qty + '</td></tr>';
+        }).join('') + '</table></div></div>';
+}
+
+function save() {
+    var $o = $(this).closest('.order'), po = $o.data('po');
+    var o = orders.filter(function (x) { return String(x.po) === String(po); })[0];
+    if (!o) return;
+    var body = { action: 'nxTrackerSave', po: o.po, notes: $o.find('textarea.notes').val() };
+    STEPS.forEach(function (s) {
+        var $i = $o.find('input[data-step="' + s.key + '"]');
+        body[s.key] = $i.length ? $i.val() : (o.dates[s.key] || '');
+    });
+    var $b = $(this).prop('disabled', true).text('Saving…');
+    api(body).then(function (r) {
+        if (!r || !r.success) { $b.prop('disabled', false).text('Save'); toast((r && r.message) || 'Could not save.', true); return; }
+        o.dates = r.dates; o.notes = r.notes; o.updatedBy = r.updatedBy; o.updatedAt = r.updatedAt;
+        var was = stageOf(o) !== stage && stage !== 'all';
+        toast('Saved ' + o.po + '.' + (was ? ' It moved to “' + STAGES.filter(function (s) { return s.key === stageOf(o); })[0].label + '”.' : ''));
+        render();
+    }).catch(function () { $b.prop('disabled', false).text('Save'); toast('Could not reach the server. Try again.', true); });
+}
+</script>
+</body>
+</html>

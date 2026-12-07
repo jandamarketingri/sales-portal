@@ -147,6 +147,17 @@ function portalRoleTag(role, onDark) {
         </a>
     </div>
 
+    <div id="adminSection" style="display:none;">
+        <h3 class="section-title">Office</h3>
+        <div class="nav-grid" style="margin-top:16px;">
+            <a href="nexcom-tracker.html" class="nav-card">
+                <div class="icon">✅</div>
+                <h2>Order Tracker</h2>
+                <p>Every order: blanks, printer and vendor dates</p>
+            </a>
+        </div>
+    </div>
+
     <h3 class="section-title">Custom Art</h3>
     <div class="nav-grid" style="margin-top:16px;">
         <a href="art-request.html" class="nav-card art">
@@ -192,6 +203,7 @@ $(document).ready(function(){
         $('body').append(userInfo);
         // Sales Support enters orders for reps but doesn't submit art requests.
         if (/^(sales )?support$/i.test(String(auth.role || '').trim())) $('a.nav-card[href="art-request.html"]').remove();
+        if (String(auth.role || '').trim().toLowerCase() === 'admin') $('#adminSection').show();   // Order Tracker
         loadArtTurnCount(auth);
 
     } catch(e){
