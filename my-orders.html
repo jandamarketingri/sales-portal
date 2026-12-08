@@ -817,9 +817,14 @@ function loadOrders() {
         },
         success: function (response) {
             if (!response || !response.success) {
-                // Most likely an expired/invalid token — send them to log in again.
-                sessionStorage.removeItem('salesPortalAuth');
-                window.location.href = 'login.html';
+                // Don't log the person out: say what the server said (Dec 2026). Only an
+                // answer that says the login expired offers the way back to log in.
+                var msg = (response && response.message) || 'The orders server didn\u2019t send any orders back.';
+                var expired = response && (response.sessionExpired || /session|expired|log ?in/i.test(msg));
+                $('#contentArea').html('<div class="state-box"><div class="icon">' + (expired ? '🔒' : '⚠️') + '</div><p>' + esc(msg) +
+                    (expired ? '<br><a href="login.html" onclick="sessionStorage.removeItem(\'salesPortalAuth\')">Log in again</a>' : '') +
+                    '<br><br><a href="nexcom-orders.html">See your NEXCOM orders</a></p></div>');
+                $('#pageSubtitle').text('Couldn\u2019t load your AAFES orders.');
                 return;
             }
             allOrders = response.orders || [];
