@@ -936,7 +936,31 @@ var AAFES_ITEMS = [
     ['AAFESHDY', 'Fleece Pullover Hoodie (PC68H)', 'Apparel', 'HDY']
 ];
 var AAFES_SIZES = ['S', 'M', 'L', 'XL', '2XL'];
-var AAFES_MAX_LOCS = 4;
+// Print placements AAFES offers, by garment (Dec 29 2026). A sketch's items must share one.
+// [code, label, locations sent with the request]
+var AAFES_PLACEMENTS = {
+    TEE: [['LCFB', 'Left chest + full back', ['LC - Left Chest', 'FB - Full Back']], ['FF', 'Full front', ['FF - Full Front']], ['FB', 'Full back', ['FB - Full Back']]],
+    LS:  [['LCFB', 'Left chest + full back', ['LC - Left Chest', 'FB - Full Back']], ['FF', 'Full front', ['FF - Full Front']], ['FB', 'Full back', ['FB - Full Back']]],
+    HDY: [['LCFB', 'Left chest + full back', ['LC - Left Chest', 'FB - Full Back']], ['FB', 'Full back', ['FB - Full Back']], ['FF', 'Full front, above the pouch', ['FF - Full Front (above pouch)']]]
+};
+/** Placements every AAFES item on the sketch offers: [{ code, label, locs }]. Labels/locations merge across garments. */
+function aafesPlacements($card) {
+    var keys = [];
+    $card.find('.garment-row').each(function () { var k = AAFES_COLOR_KEY[$(this).data('style')]; if (k && keys.indexOf(k) === -1) keys.push(k); });
+    if (!keys.length) keys = ['TEE', 'HDY'];
+    var out = [];
+    AAFES_PLACEMENTS[keys[0]].forEach(function (p) {
+        var all = keys.map(function (k) { return AAFES_PLACEMENTS[k].filter(function (q) { return q[0] === p[0]; })[0]; });
+        if (all.some(function (q) { return !q; })) return;
+        var labels = [], locs = [];
+        all.forEach(function (q) { if (labels.indexOf(q[1]) === -1) labels.push(q[1]); q[2].forEach(function (l) { if (locs.indexOf(l) === -1) locs.push(l); }); });
+        // Tee + hoodie, full front: "Full front (above the pouch on hoodies)"
+        var label = labels.length > 1 && p[0] === 'FF' ? 'Full front (above the pouch on hoodies)' : labels[0];
+        if (labels.length > 1 && p[0] === 'FF') locs = ['FF - Full Front (above pouch on hoodies)'];
+        out.push({ code: p[0], label: label, locs: locs });
+    });
+    return out;
+}
 var CATEGORY_ORDER = ['Apparel', 'Headwear', 'Plush', 'Decals, Magnets & Stickers', 'Drinkware',
                       'Lanyards & Badge Holders', 'Keychains', 'Bags', 'Ornaments', 'Games & Novelty', 'Other'];
 
@@ -1461,13 +1485,17 @@ function renderPrint($card) {
     var inkVals = $card.find('.js-ink').map(function () { return $(this).data('ink') || ''; }).get();
 
     var aafesCard = PROGRAM === 'AAFES';
-    var nLocs = tier ? tier.locs : aafesCard ? Math.max(1, Math.min(AAFES_MAX_LOCS, locVals.length || 1)) : 1;
+    var nLocs = tier ? tier.locs : 1;
     var locOpts = '<option value="">Select…</option>' + LOCATIONS.map(function (l) {
         return '<option value="' + l[0] + '">' + l[0] + ' - ' + l[1] + '</option>';
     }).join('');
     var locHtml = '';
     for (var i = 0; i < nLocs; i++) locHtml += '<select class="js-loc">' + locOpts + '</select>';
-    if (aafesCard && nLocs < AAFES_MAX_LOCS) locHtml += '<button type="button" class="btn-link js-add-loc" style="justify-self:start;">+ Add location</button>';
+    if (aafesCard) {
+        locHtml = '<select class="js-loc js-aafes-place"><option value="">Select…</option>' + aafesPlacements($card).map(function (p) {
+            return '<option value="AAFES:' + p.code + '">' + esc(p.label) + '</option>';
+        }).join('') + '</select>';
+    }
     $card.find('.js-locs').html(locHtml);
     $card.find('.js-loc').each(function (i) { if (locVals[i]) $(this).val(locVals[i]); });
 
@@ -1492,7 +1520,7 @@ function renderPrint($card) {
             : '. Pick each ink from the ink chart, or choose <b>Artist\u2019s choice</b> and the artist picks them.'));
         $card.find('.js-ac-max').text(' (up to ' + tier.maxInks + ' for this price point)');
     } else if (aafesCard) {
-        $note.attr('class', 'print-note js-print-note').html('AAFES items are one price per garment. Pick each print location (add one for a back or sleeve print), ' +
+        $note.attr('class', 'print-note js-print-note').html('AAFES items are one price per garment. Pick the print placement, ' +
             'and the ink colors from the ink chart, or choose <b>Artist\u2019s choice</b> and the artist picks them.');
         $card.find('.js-ac-max').text('');
     } else {
@@ -1584,12 +1612,6 @@ function bindInkPicker() {
         var $in = $(this).closest('.ink-combo').find('.js-ink');
         var k = ($in.data('hits') || [])[+$(this).data('i')];
         if (k) { setInk($in, k); $(this).closest('.ink-dd').removeClass('open'); $in.blur(); }
-    });
-    $(document).on('click', '.js-add-loc', function () {
-        var $list = $(this).closest('.js-locs'), n = $list.find('.js-loc').length;
-        if (n >= AAFES_MAX_LOCS) return;
-        $list.find('.js-loc').first().clone().val('').removeClass('field-error').insertBefore(this);
-        if (n + 1 >= AAFES_MAX_LOCS) $(this).remove();
     });
     $(document).on('click', '.js-add-ink', function () {
         var $list = $(this).closest('.js-inks');
@@ -2489,7 +2511,9 @@ function buildPayload() {
             number: $c.data('num'),
             artType: aType,
             referToArt: isNew ? '' : isInks ? inksArtNumber($c.find('.js-refer').val()) : $c.find('.js-refer').val().trim().toUpperCase(),
-            locations: $c.find('.js-loc').map(function () { return $(this).val(); }).get().filter(Boolean).map(locLabel),
+            locations: $c.find('.js-aafes-place').length
+                ? ((aafesPlacements($c).filter(function (p) { return 'AAFES:' + p.code === $c.find('.js-aafes-place').val(); })[0] || {}).locs || [])
+                : $c.find('.js-loc').map(function () { return $(this).val(); }).get().filter(Boolean).map(locLabel),
             inkMode: inkModeOf($c),
             inkColors: inkModeOf($c) === 'artist'
                 ? ['Artist\u2019s choice' + (tier ? ' (up to ' + tier.maxInks + ')' : '') + ($c.find('.js-ac-note').val().trim() ? ': ' + $c.find('.js-ac-note').val().trim() : '')]
