@@ -812,7 +812,18 @@ function portalRoleTag(role, onDark) {
     </div>
 </div>
 
-<script src="nexcom-locations.js"></script>
+<script>
+// AAFES art requests (art-request.html?program=aafes, Dec 29 2026) use the AAFES
+// facility ID list instead of the NEXCOM store picker.
+var PROGRAM = /[?&]program=aafes\b/i.test(location.search) ? 'AAFES' : 'NEXCOM';
+(function () {   // a rep with AAFES but not NEXCOM (e.g. from "+ New request") gets the AAFES form
+    var a = null; try { a = JSON.parse(sessionStorage.getItem('salesPortalAuth')); } catch (e) {}
+    var pr = (a && a.programs) || [];
+    if (PROGRAM === 'NEXCOM' && pr.indexOf('AAFES') !== -1 && pr.indexOf('NEXCOM') === -1 && String(a.role || '').toLowerCase() !== 'admin') PROGRAM = 'AAFES';
+})();
+if (PROGRAM === 'NEXCOM') document.write('<script src="nexcom-locations.js"><\/script>');
+</script>
+<script src="aafes-switch.js"></script>
 <script src="rin-data.js"></script>
 <script src="moq-data.js"></script>
 <script>
@@ -914,7 +925,18 @@ var CATALOG_CSV = {
     'Souvenir':         'https://docs.google.com/spreadsheets/d/e/2PACX-1vR6mbHyJVqR_mY0pkeWmzsszNgF84q4bG62F5K8fU-MbPlz7p7XHGDD5Ol5K1VHoSVfFgsWmYCJLRN_/pub?gid=35806549&single=true&output=csv',
     'Local Navy Pride': ''   // TODO: same URL as navy-pride.html's productsCsvUrl once it's published
 };
-var ACCOUNT_PREFIX = { 'Souvenir': 'SVN', 'Local Navy Pride': 'LNP' };
+var ACCOUNT_PREFIX = { 'Souvenir': 'SVN', 'Local Navy Pride': 'LNP', 'AAFES': 'AAFES' };
+
+// AAFES custom items (one price per garment; same blanks and colors as NEXCOM).
+// The style names must match AAFES_ART_ITEMS in ArtOrders.gs, which holds the
+// item codes and prices. [style, description, category, color list in garment-colors.json]
+var AAFES_ITEMS = [
+    ['AAFESTEE', 'Core Cotton Tee (PC54)', 'Apparel', 'TEE'],
+    ['AAFESLS',  'Long Sleeve Core Cotton Tee (PC54LS)', 'Apparel', 'LS'],
+    ['AAFESHDY', 'Fleece Pullover Hoodie (PC68H)', 'Apparel', 'HDY']
+];
+var AAFES_SIZES = ['S', 'M', 'L', 'XL', '2XL'];
+var AAFES_MAX_LOCS = 4;
 var CATEGORY_ORDER = ['Apparel', 'Headwear', 'Plush', 'Decals, Magnets & Stickers', 'Drinkware',
                       'Lanyards & Badge Holders', 'Keychains', 'Bags', 'Ornaments', 'Games & Novelty', 'Other'];
 
@@ -922,6 +944,7 @@ var CATEGORY_ORDER = ['Apparel', 'Headwear', 'Plush', 'Decals, Magnets & Sticker
 var BUILTIN_CATALOG = {"Souvenir":[["SVNTEE1-2-1","1 - 2 COLOR 1 LOC TEE","Apparel"],["SVNLS1-2-1","1 - 2 COLOR 1 LOC LONG SLEEVE","Apparel"],["SVNMW1-2-1","1 - 2 COLOR 1 LOC MOISTURE WICK","Apparel"],["SVNFLC1-2-1","1 - 2 COLOR 1 LOC FLEECE","Apparel"],["SVNHDY1-2-1","1 - 2 COLOR 1 LOC HOODIE","Apparel"],["SVNMTNK1-2-1","1 - 2 COLOR 1 LOC MEN'S TANK","Apparel"],["SVNLTNK1-2-1","1 - 2 COLOR 1 LOC LADIES TANK","Apparel"],["SVNTEE1-2-2","1 - 2 COLOR 2 LOC TEE","Apparel"],["SVNLS1-2-2","1 - 2 COLOR 2 LOC LONG SLEEVE","Apparel"],["SVNMW1-2-2","1 - 2 COLOR 2 LOC MOISTURE WICK","Apparel"],["SVNFLC1-2-2","1 - 2 COLOR 2 LOC FLEECE","Apparel"],["SVNHDY1-2-2","1 - 2 COLOR 2 LOC HOODIE","Apparel"],["SVNMTNK1-2-2","1 - 2 COLOR 2 LOC MEN'S TANK","Apparel"],["SVNLTNK1-2-2","1 - 2 COLOR 2 LOC LADIES TANK","Apparel"],["SVNTEE3-5-1","3 - 5 COLOR 1 LOC TEE","Apparel"],["SVNLS3-5-1","3 - 5 COLOR 1 LOC LS","Apparel"],["SVNMW3-5-1","3 - 5 COLOR 1 LOC MW","Apparel"],["SVNFLC3-5-1","3 - 5 COLOR 1 LOC FL","Apparel"],["SVNHDY3-5-1","3 - 5 COLOR 1 LOC HD","Apparel"],["SVNMTNK3-5-1","3 - 5 COLOR 1 LOC MEN'S TANK","Apparel"],["SVNLTNK3-5-1","3 - 5 COLOR 1 LOC LADIES TANK","Apparel"],["SVNTEE3-5-2","3 - 5 COLOR 2 LOC TEE","Apparel"],["SVNLS3-5-2","3 - 5 COLOR 2 LOC LS","Apparel"],["SVNMW3-5-2","3 - 5 COLOR 2 LOC MW","Apparel"],["SVNFLC3-5-2","3 - 5 COLOR 2 LOC FL","Apparel"],["SVNHDY3-5-2","3 - 5 COLOR 2 LOC HD","Apparel"],["SVNMTNK3-5-2","3 - 5 COLOR 2 LOC MEN'S TANK","Apparel"],["SVNLTNK3-5-2","3 - 5 COLOR 2 LOC LADIES TANK","Apparel"],["SVNTEE6-9-1","6 - 9 COLOR 1 LOC TEE","Apparel"],["SVNLS6-9-1","6 - 9 COLOR 1 LOC LS","Apparel"],["SVNMW6-9-1","6 - 9 COLOR 1 LOC MW","Apparel"],["SVNFLC6-9-1","6 - 9 COLOR 1 LOC FL","Apparel"],["SVNHDY6-9-1","6 - 9 COLOR 1 LOC HD","Apparel"],["SVNMTNK6-9-1","6 - 9 COLOR 1 LOC MEN'S TANK","Apparel"],["SVNLTNK6-9-1","6 - 9 COLOR 1 LOC LADIES TANK","Apparel"],["SVNTEE6-9-2","6 - 9 COLOR 2 LOC TEE","Apparel"],["SVNLS6-9-2","6 - 9 COLOR 2 LOC LS","Apparel"],["SVNMW6-9-2","6 - 9 COLOR 2 LOC MW","Apparel"],["SVNFLC6-9-2","6 - 9 COLOR 2 LOC FL","Apparel"],["SVNHDY6-9-2","6 - 9 COLOR 2 LOC HD","Apparel"],["SVNMTNK6-9-2","6 - 9 COLOR 2 LOC MEN'S TANK","Apparel"],["SVNLTNK6-9-2","6 - 9 COLOR 2 LOC LADIES TANK","Apparel"],["SVNPTCHCAP","PATCH CAP","Headwear"],["SVNTWLCAP","FULL TWILL CAP 144 PIECE","Headwear"],["SVNTWL36CAP","FULL TWILL CAP 36 PIECE","Headwear"],["SVNJ35-1","8\" OREO THE BORDER COLLIE","Plush"],["SVNJ34-9","8\" MITTY THE TABBY KITTY","Plush"],["SVNJ35-2","8\" BUTTERSCOTCH THE CORGI","Plush"],["SVNJ34-8","8\" MOCHI THE SIAMESE KITTY","Plush"],["SVNJ32-1","8\" FROG WITH TEE","Plush"],["SVNJ60-1","12\" FROG WITH TEE","Plush"],["SVNJ31-1","8\" BEAVER WITH TEE","Plush"],["SVNJ31-6","8\" EAGLE WITH TEE","Plush"],["SVNJ59-1","12\" BEAVER WITH TEE","Plush"],["SVNJ37-T","4\" EAGLE KEY CHAIN","Keychains"],["SVNJ37-MAG","4\" EAGLE MAGNET","Decals, Magnets & Stickers"],["SVNBEAR10","10\" SITTING BEAR WITH JERSEY","Plush"],["SVNBEAR12","12\" SITTING BEAR WITH JERSEY","Plush"],["SVNBEAR6","6\" SITTING BEAR WITH HOODIE","Plush"],["SVNBEAR10HD","10\" SITTING BEAR WITH HOODIE","Plush"],["SVNBEAR12HD","12\" SITTING BEAR WITH HOODIE","Plush"],["SVN632JD","3/4\" LANYARD W/ BUCKLE & RING","Lanyards & Badge Holders"],["SVN634JD","3/4\" WRISTLET W/ SPLIT RING","Lanyards & Badge Holders"],["SVN632JDBA","3/4\" LANYARD W/ BUCKLE & SPLIT RING WITH BREAKAWAY","Lanyards & Badge Holders"],["SVN212030BH","RETRACTABLE BADGE HOLDER, OPAQUE COMBO W/ BLANK SOFT FLEXIBLE CLEAR VINYL VERTICAL BADGE HOLDER","Lanyards & Badge Holders"],["SVN212036BH","RETRACTABLE BADGE HOLDER, TRANSLUCENT COMBO W/ BLANK SOFT FLEXIBLE CLEAR VINYL VERTICAL BADGE HOLDER","Lanyards & Badge Holders"],["SVN600TS","COMBO 3/4\" WOVEN LANYARD W/ BLACK VERTICAL ID HOLDER, CLEAR","Lanyards & Badge Holders"],["SVN600HS","COMBO 3/4\" WOVEN LANYARD W/ BLACK HORIZONTAL ID HOLDER, CLEAR","Lanyards & Badge Holders"],["SVNVD3.5","3.5\" X 3.5\" VINYL DECAL","Decals, Magnets & Stickers"],["SVNVD6","6\" X 6\" VINYL DECAL","Decals, Magnets & Stickers"],["SVNVD6X2","6.5\" X 2.5\" VINYL DECAL","Decals, Magnets & Stickers"],["SVNVD10","10\" X 3.5\" VINYL DECAL","Decals, Magnets & Stickers"],["SVNVD12x6","12\" X 6\" VINYL DECAL","Decals, Magnets & Stickers"],["SVNVD12x12","12\" X 12\" VINYL DECAL","Decals, Magnets & Stickers"],["SVNVD20T","20\" X 2.5\" VINYL DECAL","Decals, Magnets & Stickers"],["SVNVD3SM","3\" X 3\" SPECIALTY MATERIAL DECAL","Decals, Magnets & Stickers"],["SVNVD6SM","6\" X 6\" SPECIALTY MATERIAL DECAL","Decals, Magnets & Stickers"],["SVNMAG","3.5\" X 3.5\" FLAT MAGNET","Decals, Magnets & Stickers"],["SVNMAG6","6\" X 6\" FLAT MAGNET","Decals, Magnets & Stickers"],["SVNMAG8","8\" X 8\" FLAT MAGNET","Decals, Magnets & Stickers"],["SVNMAGEURO","6\" X 4\" FLAT MAGNET","Decals, Magnets & Stickers"],["SVNMAG10T","10\" X 3\" FLAT MAGNET","Decals, Magnets & Stickers"],["SVNMAG12","12\" X 12\" FLAT MAGNET","Decals, Magnets & Stickers"],["SVNTS2","2\" X 2\" TEXTURED STICKER - WATERPROOF & SCRATCH PROOF","Decals, Magnets & Stickers"],["SVNTS3","3\" X 3\" TEXTURED STICKER - WATERPROOF & SCRATCH PROOF","Decals, Magnets & Stickers"],["SVNTS5","5\" X 5\" TEXTURED STICKER - WATERPROOF & SCRATCH PROOF","Decals, Magnets & Stickers"],["SVNCL3","3\" X 3\" INSIDE APPLICATION WINDOW CLING","Decals, Magnets & Stickers"],["SVNCL5","5\" X 5\" INSIDE APPLICATION WINDOW CLING","Decals, Magnets & Stickers"],["SVNCL6X2","6\" X 2\" INSIDE APPLICATION WINDOW CLING","Decals, Magnets & Stickers"],["SVNCL16","16\" X 2\" INSIDE APPLICATION WINDOW CLING","Decals, Magnets & Stickers"],["SVNSS1","STICKER SHEET","Decals, Magnets & Stickers"],["SVN3071","POLYESTER DRAWSTRING SPORTSPACK (210D) - CINCHING ROPE CLOSURE","Bags"],["SVN3220","12OZ. COTTON CANVAS TOTE - 27\" HANDLES WITH FRONT POCKET AND GROMMET ACCENTS - 20.5\" X 13\" X 7\"","Bags"],["SVN3220E","12OZ. COTTON CANVAS TOTE - 27\" HANDLES WITH FRONT POCKET AND GROMMET ACCENTS - 20.5\" X 13\" X 7\"","Bags"],["SVN300JD","SPINNER KEY TAG - GOLD OR SILVER FINISH","Keychains"],["SVN301JD","2\" BRASS KEY TAG","Keychains"],["SVN301LG","2\" GRAND BRASS KEY TAG - GOLD, SILVER, OR BLACK NICKEL PLATED","Keychains"],["SVNBOK01","1.25\" X 3.75\" BOTTLE OPENER KEYCHAIN","Keychains"],["SVNKCSTRP-100","1.75\" X 10\" OVERSIZED STRAP KEYCHAIN WITH CARABINER AND KEYRING","Keychains"],["SVNPCSS","STANDARD PACKAGING 2.5\" X 3.5\" FULL COLOR PLAYING CARDS","Games & Novelty"],["SVNPCC","CUSTOM PACKAGING 2.5\" X 3.5\" FULL COLOR PLAYING CARDS","Games & Novelty"],["SVNJCUBE","2.25\" PUZZLE CUBE","Games & Novelty"],["SVNCUBE-KC","1.4\" PUZZLE CUBE KEY CHAIN","Keychains"],["SVN1081103","4\" X 4.5\" SNOWMAN XMAS ORNAMENT","Ornaments"],["SVN1081105","4\" X 5\" SEASONS GREETINGS XMAS ORNAMENT","Ornaments"],["SVN1081100","4\" X 4\" MERRY CHRISTMAS BADGE XMAS ORNAMENT","Lanyards & Badge Holders"],["SVN1081101","4\" X 5\" CHRISTMAS TREE TRUCK XMAS ORNAMENT","Ornaments"],["SVN1081104","4\" X 5\" GNOME XMAS ORNAMENT","Ornaments"],["SVN1081102","4\" X 5\" LOGO BULB XMAS ORNAMENT","Ornaments"],["SVN003-7898-DE","ETCHED WINE GLASS - 12 OZ","Drinkware"],["SVN003-4585-DE","ETCHED WINE GLASS - 16 OZ","Drinkware"],["SVN003-4584-DE","ETCHED WINE GLASS - 19 OZ","Drinkware"],["SVN003-0012-DE","ETCHED CLASSIC DOUBLE OLD FASHION GLASS - 14 OZ","Drinkware"],["SVN003-2163-DE","ETCHED SLIM HIGHBALL GLASS - 15 OZ","Drinkware"],["SVN003-5166-DE","ETCHED SHOT GLASS, 2 OZ","Drinkware"],["SVN024-6146 ASST","ETCHED 16 OZ","Drinkware"],["SVN003-6416-DE","ETCHED CLASSIC PUB GLASS - 16 OZ","Drinkware"],["SVNPC06","22 OZ. POLAR CAMEL STAINLESS SKINNY TUMBLER WITH SLIDER LID","Drinkware"],["SVNPC09","20 OZ. POLAR CAMEL STAINLESS PILSNER WITH LID","Drinkware"],["SVNPC10","16 OZ. POLAR CAMEL STAINLESS PINT WITH SLIDER LID","Drinkware"],["SVNPC11","15 OZ. POLAR CAMEL STAINLESS MUG WITH SLIDER LID","Drinkware"],["SVNPC13","15 OZ.POLAR CAMEL STAINLESS SLIM BEVERAGE HOLDER","Drinkware"],["SVNTC701","32 OZ NALGENE WIDEMOUTH","Drinkware"],["SVNTC704","16 OZ ATOLL NALGENE WIDE MOUTH BOTTLE","Drinkware"],["SVNTC825-WH","15 OZ T COLORS WHITE MIGHTY MUG","Drinkware"]],"Local Navy Pride":[["LNPTEE1-2-1","1 - 2 COLOR 1 LOC TEE","Apparel"],["LNPLS1-2-1","1 - 2 COLOR 1 LOC LONG SLEEVE","Apparel"],["LNPMW1-2-1","1 - 2 COLOR 1 LOC MOISTURE WICK","Apparel"],["LNPFLC1-2-1","1 - 2 COLOR 1 LOC FLEECE","Apparel"],["LNPHDY1-2-1","1 - 2 COLOR 1 LOC HOODIE","Apparel"],["LNPMTNK1-2-1","1 - 2 COLOR 1 LOC MEN'S TANK","Apparel"],["LNPLTNK1-2-1","1 - 2 COLOR 1 LOC LADIES TANK","Apparel"],["LNPTEE1-2-2","1 - 2 COLOR 2 LOC TEE","Apparel"],["LNPLS1-2-2","1 - 2 COLOR 2 LOC LONG SLEEVE","Apparel"],["LNPMW1-2-2","1 - 2 COLOR 2 LOC MOISTURE WICK","Apparel"],["LNPFLC1-2-2","1 - 2 COLOR 2 LOC FLEECE","Apparel"],["LNPHDY1-2-2","1 - 2 COLOR 2 LOC HOODIE","Apparel"],["LNPMTNK1-2-2","1 - 2 COLOR 2 LOC MEN'S TANK","Apparel"],["LNPLTNK1-2-2","1 - 2 COLOR 2 LOC LADIES TANK","Apparel"],["LNPTEE3-5-1","3 - 5 COLOR 1 LOC TEE","Apparel"],["LNPLS3-5-1","3 - 5 COLOR 1 LOC LS","Apparel"],["LNPMW3-5-1","3 - 5 COLOR 1 LOC MW","Apparel"],["LNPFLC3-5-1","3 - 5 COLOR 1 LOC FL","Apparel"],["LNPHDY3-5-1","3 - 5 COLOR 1 LOC HD","Apparel"],["LNPMTNK3-5-1","3 - 5 COLOR 1 LOC MEN'S TANK","Apparel"],["LNPLTNK3-5-1","3 - 5 COLOR 1 LOC LADIES TANK","Apparel"],["LNPTEE3-5-2","3 - 5 COLOR 2 LOC TEE","Apparel"],["LNPLS3-5-2","3 - 5 COLOR 2 LOC LS","Apparel"],["LNPMW3-5-2","3 - 5 COLOR 2 LOC MW","Apparel"],["LNPFLC3-5-2","3 - 5 COLOR 2 LOC FL","Apparel"],["LNPHDY3-5-2","3 - 5 COLOR 2 LOC HD","Apparel"],["LNPMTNK3-5-2","3 - 5 COLOR 2 LOC MEN'S TANK","Apparel"],["LNPLTNK3-5-2","3 - 5 COLOR 2 LOC LADIES TANK","Apparel"],["LNPTEE6-9-1","6 - 9 COLOR 1 LOC TEE","Apparel"],["LNPLS6-9-1","6 - 9 COLOR 1 LOC LS","Apparel"],["LNPMW6-9-1","6 - 9 COLOR 1 LOC MW","Apparel"],["LNPFLC6-9-1","6 - 9 COLOR 1 LOC FL","Apparel"],["LNPHDY6-9-1","6 - 9 COLOR 1 LOC HD","Apparel"],["LNPMTNK6-9-1","6 - 9 COLOR 1 LOC MEN'S TANK","Apparel"],["LNPLTNK6-9-1","6 - 9 COLOR 1 LOC LADIES TANK","Apparel"],["LNPTEE6-9-2","6 - 9 COLOR 2 LOC TEE","Apparel"],["LNPLS6-9-2","6 - 9 COLOR 2 LOC LS","Apparel"],["LNPMW6-9-2","6 - 9 COLOR 2 LOC MW","Apparel"],["LNPFLC6-9-2","6 - 9 COLOR 2 LOC FL","Apparel"],["LNPHDY6-9-2","6 - 9 COLOR 2 LOC HD","Apparel"],["LNPMTNK6-9-2","6 - 9 COLOR 2 LOC MEN'S TANK","Apparel"],["LNPLTNK6-9-2","6 - 9 COLOR 2 LOC LADIES TANK","Apparel"],["LNPPTCHCAP","PATCH CAP","Headwear"],["LNPTWLCAP","FULL TWILL CAP 144 PIECE","Headwear"],["LNPTWL36CAP","FULL TWILL CAP 36 PIECE","Headwear"],["LNPJ35-1","8\" OREO THE BORDER COLLIE","Plush"],["LNPJ34-9","8\" MITTY THE TABBY KITTY","Plush"],["LNPJ35-2","8\" BUTTERSCOTCH THE CORGI","Plush"],["LNPJ34-8","8\" MOCHI THE SIAMESE KITTY","Plush"],["LNPJ32-1","8\" FROG WITH TEE","Plush"],["LNPJ60-1","12\" FROG WITH TEE","Plush"],["LNPJ31-1","8\" BEAVER WITH TEE","Plush"],["LNPJ31-6","8\" EAGLE WITH TEE","Plush"],["LNPJ59-1","12\" BEAVER WITH TEE","Plush"],["LNPJ37-T","4\" EAGLE KEY CHAIN","Keychains"],["LNPJ37-MAG","4\" EAGLE MAGNET","Decals, Magnets & Stickers"],["LNPBEAR10","10\" SITTING BEAR WITH JERSEY","Plush"],["LNPBEAR12","12\" SITTING BEAR WITH JERSEY","Plush"],["LNPBEAR6","6\" SITTING BEAR WITH HOODIE","Plush"],["LNPBEAR10HD","10\" SITTING BEAR WITH HOODIE","Plush"],["LNPBEAR12HD","12\" SITTING BEAR WITH HOODIE","Plush"],["LNP632JD","3/4\" LANYARD W/ BUCKLE & RING","Lanyards & Badge Holders"],["LNP634JD","3/4\" WRISTLET W/ SPLIT RING","Lanyards & Badge Holders"],["LNP632JDBA","3/4\" LANYARD W/ BUCKLE & SPLIT RING WITH BREAKAWAY","Lanyards & Badge Holders"],["LNP212030BH","RETRACTABLE BADGE HOLDER, OPAQUE COMBO W/ BLANK SOFT FLEXIBLE CLEAR VINYL VERTICAL BADGE HOLDER","Lanyards & Badge Holders"],["LNP212036BH","RETRACTABLE BADGE HOLDER, TRANSLUCENT COMBO W/ BLANK SOFT FLEXIBLE CLEAR VINYL VERTICAL BADGE HOLDER","Lanyards & Badge Holders"],["LNP600TS","COMBO 3/4\" WOVEN LANYARD W/ BLACK VERTICAL ID HOLDER, CLEAR","Lanyards & Badge Holders"],["LNP600HS","COMBO 3/4\" WOVEN LANYARD W/ BLACK HORIZONTAL ID HOLDER, CLEAR","Lanyards & Badge Holders"],["LNPVD3.5","3.5\" X 3.5\" VINYL DECAL","Decals, Magnets & Stickers"],["LNPVD6","6\" X 6\" VINYL DECAL","Decals, Magnets & Stickers"],["LNPVD6X2","6.5\" X 2.5\" VINYL DECAL","Decals, Magnets & Stickers"],["LNPVD10","10\" X 3.5\" VINYL DECAL","Decals, Magnets & Stickers"],["LNPVD12x6","12\" X 6\" VINYL DECAL","Decals, Magnets & Stickers"],["LNPVD12x12","12\" X 12\" VINYL DECAL","Decals, Magnets & Stickers"],["LNPVD20T","20\" X 2.5\" VINYL DECAL","Decals, Magnets & Stickers"],["LNPVD3SM","3\" X 3\" SPECIALTY MATERIAL DECAL","Decals, Magnets & Stickers"],["LNPVD6SM","6\" X 6\" SPECIALTY MATERIAL DECAL","Decals, Magnets & Stickers"],["LNPMAG","3.5\" X 3.5\" FLAT MAGNET","Decals, Magnets & Stickers"],["LNPMAG6","6\" X 6\" FLAT MAGNET","Decals, Magnets & Stickers"],["LNPMAG8","8\" X 8\" FLAT MAGNET","Decals, Magnets & Stickers"],["LNPMAGEURO","6\" X 4\" FLAT MAGNET","Decals, Magnets & Stickers"],["LNPMAG10T","10\" X 3\" FLAT MAGNET","Decals, Magnets & Stickers"],["LNPMAG12","12\" X 12\" FLAT MAGNET","Decals, Magnets & Stickers"],["LNPTS2","2\" X 2\" TEXTURED STICKER - WATERPROOF & SCRATCH PROOF","Decals, Magnets & Stickers"],["LNPTS3","3\" X 3\" TEXTURED STICKER - WATERPROOF & SCRATCH PROOF","Decals, Magnets & Stickers"],["LNPTS5","5\" X 5\" TEXTURED STICKER - WATERPROOF & SCRATCH PROOF","Decals, Magnets & Stickers"],["LNPCL3","3\" X 3\" INSIDE APPLICATION WINDOW CLING","Decals, Magnets & Stickers"],["LNPCL5","5\" X 5\" INSIDE APPLICATION WINDOW CLING","Decals, Magnets & Stickers"],["LNPCL6X2","6\" X 2\" INSIDE APPLICATION WINDOW CLING","Decals, Magnets & Stickers"],["LNPCL16","16\" X 2\" INSIDE APPLICATION WINDOW CLING","Decals, Magnets & Stickers"],["LNPSS1","STICKER SHEET","Decals, Magnets & Stickers"],["LNP3071","POLYESTER DRAWSTRING SPORTSPACK (210D) - CINCHING ROPE CLOSURE","Bags"],["LNP3220","12OZ. COTTON CANVAS TOTE - 27\" HANDLES WITH FRONT POCKET AND GROMMET ACCENTS - 20.5\" X 13\" X 7\"","Bags"],["LNP3220E","12OZ. COTTON CANVAS TOTE - 27\" HANDLES WITH FRONT POCKET AND GROMMET ACCENTS - 20.5\" X 13\" X 7\"","Bags"],["LNP300JD","SPINNER KEY TAG - GOLD OR SILVER FINISH","Keychains"],["LNP301JD","2\" BRASS KEY TAG","Keychains"],["LNP301LG","2\" GRAND BRASS KEY TAG - GOLD, SILVER, OR BLACK NICKEL PLATED","Keychains"],["LNPBOK01","1.25\" X 3.75\" BOTTLE OPENER KEYCHAIN","Keychains"],["LNPKCSTRP-100","1.75\" X 10\" OVERSIZED STRAP KEYCHAIN WITH CARABINER AND KEYRING","Keychains"],["LNPPCSS","STANDARD PACKAGING 2.5\" X 3.5\" FULL COLOR PLAYING CARDS","Games & Novelty"],["LNPPCC","CUSTOM PACKAGING 2.5\" X 3.5\" FULL COLOR PLAYING CARDS","Games & Novelty"],["LNPJCUBE","2.25\" PUZZLE CUBE","Games & Novelty"],["LNPCUBE-KC","1.4\" PUZZLE CUBE KEY CHAIN","Keychains"],["LNP1081103","4\" X 4.5\" SNOWMAN XMAS ORNAMENT","Ornaments"],["LNP1081105","4\" X 5\" SEASONS GREETINGS XMAS ORNAMENT","Ornaments"],["LNP1081100","4\" X 4\" MERRY CHRISTMAS BADGE XMAS ORNAMENT","Lanyards & Badge Holders"],["LNP1081101","4\" X 5\" CHRISTMAS TREE TRUCK XMAS ORNAMENT","Ornaments"],["LNP1081104","4\" X 5\" GNOME XMAS ORNAMENT","Ornaments"],["LNP1081102","4\" X 5\" LOGO BULB XMAS ORNAMENT","Ornaments"],["LNP003-7898-DE","ETCHED WINE GLASS - 12 OZ","Drinkware"],["LNP003-4585-DE","ETCHED WINE GLASS - 16 OZ","Drinkware"],["LNP003-4584-DE","ETCHED WINE GLASS - 19 OZ","Drinkware"],["LNP003-0012-DE","ETCHED CLASSIC DOUBLE OLD FASHION GLASS - 14 OZ","Drinkware"],["LNP003-2163-DE","ETCHED SLIM HIGHBALL GLASS - 15 OZ","Drinkware"],["LNP003-5166-DE","ETCHED SHOT GLASS, 2 OZ","Drinkware"],["LNP024-6146 ASST","ETCHED 16 OZ","Drinkware"],["LNP003-6416-DE","ETCHED CLASSIC PUB GLASS - 16 OZ","Drinkware"],["LNPPC06","22 OZ. POLAR CAMEL STAINLESS SKINNY TUMBLER WITH SLIDER LID","Drinkware"],["LNPPC09","20 OZ. POLAR CAMEL STAINLESS PILSNER WITH LID","Drinkware"],["LNPPC10","16 OZ. POLAR CAMEL STAINLESS PINT WITH SLIDER LID","Drinkware"],["LNPPC11","15 OZ. POLAR CAMEL STAINLESS MUG WITH SLIDER LID","Drinkware"],["LNPPC13","15 OZ.POLAR CAMEL STAINLESS SLIM BEVERAGE HOLDER","Drinkware"],["LNPTC701","32 OZ NALGENE WIDEMOUTH","Drinkware"],["LNPTC704","16 OZ ATOLL NALGENE WIDE MOUTH BOTTLE","Drinkware"],["LNPTC825-WH","15 OZ T COLORS WHITE MIGHTY MUG","Drinkware"]]};
 
 var catalog = {};        // account → [{ style, desc, cat, tier }]
+var AAFES_COLOR_KEY = {}; AAFES_ITEMS.forEach(function (r) { AAFES_COLOR_KEY[r[0]] = r[3]; });
 var catalogByStyle = {}; // style → item (both accounts)
 
 // ── State ─────────────────────────────────────────────────────────────────────
@@ -948,6 +971,18 @@ $(function () {
         $('#previewBanner').html('<div class="preview-banner"><strong>Preview mode</strong> — not logged in, so rep details are placeholders and nothing is submitted.</div>');
     }
 
+    // AAFES requests: admins only until AAFES goes live for reps (aafes-switch.js), one account, facility ID for the store.
+    if (PROGRAM === 'AAFES') {
+        if (auth && auth.email && typeof aafesAllowed === 'function' && !aafesAllowed(auth)) { window.location.replace('index.html'); return; }
+        document.title = 'AAFES Art Request - Sales Portal';
+        $('.page-title').text('\ud83c\udfa8 New AAFES Art Request');
+        $('#accountGroup').closest('.form-row').hide();
+        $('#description').attr('placeholder', 'e.g. Spring tees for the Fort Liberty Main Exchange');
+        $('#institution').attr('placeholder', 'e.g. Fort Liberty');
+        $('.btn-back').attr('href', 'aafes-hub.html').text('\u2190 Back to AAFES');
+        buildAafesStore();
+    }
+
     // Account
     $('#accountGroup').on('click', '.seg-btn', function () {
         var next = $(this).data('account');
@@ -961,6 +996,7 @@ $(function () {
     });
 
     loadCatalogs();
+    if (PROGRAM === 'AAFES') state.account = 'AAFES';
     bindItemPicker();
     bindColorPicker();
     loadGarmentColors();
@@ -1273,6 +1309,7 @@ function loadGarmentColors() {
         .catch(function () { /* no list: the color box stays free text */ });
 }
 function colorListFor(style) {
+    if (AAFES_COLOR_KEY[style]) { var ga = GARMENT_COLORS[AAFES_COLOR_KEY[style]]; return ga && ga.colors && ga.colors.length ? ga.colors : null; }
     var m = /^(SVN|LNP)(.*?)(\d+-\d+-\d+)?$/.exec(String(style || ''));
     if (!m) return null;
     var core = String(style).replace(/^(SVN|LNP)/i, '').toUpperCase();
@@ -1423,12 +1460,14 @@ function renderPrint($card) {
     var locVals = $card.find('.js-loc').map(function () { return $(this).val(); }).get();
     var inkVals = $card.find('.js-ink').map(function () { return $(this).data('ink') || ''; }).get();
 
-    var nLocs = tier ? tier.locs : 1;
+    var aafesCard = PROGRAM === 'AAFES';
+    var nLocs = tier ? tier.locs : aafesCard ? Math.max(1, Math.min(AAFES_MAX_LOCS, locVals.length || 1)) : 1;
     var locOpts = '<option value="">Select…</option>' + LOCATIONS.map(function (l) {
         return '<option value="' + l[0] + '">' + l[0] + ' - ' + l[1] + '</option>';
     }).join('');
     var locHtml = '';
     for (var i = 0; i < nLocs; i++) locHtml += '<select class="js-loc">' + locOpts + '</select>';
+    if (aafesCard && nLocs < AAFES_MAX_LOCS) locHtml += '<button type="button" class="btn-link js-add-loc" style="justify-self:start;">+ Add location</button>';
     $card.find('.js-locs').html(locHtml);
     $card.find('.js-loc').each(function (i) { if (locVals[i]) $(this).val(locVals[i]); });
 
@@ -1452,6 +1491,10 @@ function renderPrint($card) {
             ' location' + (tier.locs > 1 ? 's' : '') + (artTypeOf($card) === 'inks' ? '. Pick each new ink from the ink chart.'
             : '. Pick each ink from the ink chart, or choose <b>Artist\u2019s choice</b> and the artist picks them.'));
         $card.find('.js-ac-max').text(' (up to ' + tier.maxInks + ' for this price point)');
+    } else if (aafesCard) {
+        $note.attr('class', 'print-note js-print-note').html('AAFES items are one price per garment. Pick each print location (add one for a back or sleeve print), ' +
+            'and the ink colors from the ink chart, or choose <b>Artist\u2019s choice</b> and the artist picks them.');
+        $card.find('.js-ac-max').text('');
     } else {
         $note.attr('class', 'print-note js-print-note').html('Pick an apparel item to see how many ink colors and locations its price point includes. For other items, inks are optional.');
         $card.find('.js-ac-max').text('');
@@ -1542,6 +1585,12 @@ function bindInkPicker() {
         var k = ($in.data('hits') || [])[+$(this).data('i')];
         if (k) { setInk($in, k); $(this).closest('.ink-dd').removeClass('open'); $in.blur(); }
     });
+    $(document).on('click', '.js-add-loc', function () {
+        var $list = $(this).closest('.js-locs'), n = $list.find('.js-loc').length;
+        if (n >= AAFES_MAX_LOCS) return;
+        $list.find('.js-loc').first().clone().val('').removeClass('field-error').insertBefore(this);
+        if (n + 1 >= AAFES_MAX_LOCS) $(this).remove();
+    });
     $(document).on('click', '.js-add-ink', function () {
         var $list = $(this).closest('.js-inks');
         var n = $list.find('.ink-combo').length;
@@ -1621,6 +1670,7 @@ function rinMatchText(style, q) {
 
 // Parent RIN + the RIN for each size (from the order template; update_rins.py keeps RIN_DATA current).
 function rinHtml(style) {
+    if (AAFES_COLOR_KEY[style]) return '';   // AAFES items have no RINs
     var d = RIN_DATA[style];
     var rs = d ? d.r.filter(function (x) { return x[1]; }) : [];
     if (!d || !(d.p || rs.length)) return '<span class="rin-none">RIN not assigned yet</span>';
@@ -1848,6 +1898,12 @@ function setCatalog(account, items) {
 }
 
 function loadCatalogs() {
+    setCatalog('AAFES', AAFES_ITEMS.map(function (r) {
+        var it = makeItem(r[0], r[1], r[2]);
+        it.desc = r[1]; it.aafes = true;
+        it.words = r[1].toLowerCase() + ' ' + ({ TEE: 'tee t-shirt shirt short sleeve', LS: 'long sleeve tee shirt', HDY: 'hoodie sweatshirt hooded' }[r[3]] || '');
+        return it;
+    }));
     Object.keys(BUILTIN_CATALOG).forEach(function (acct) {
         setCatalog(acct, BUILTIN_CATALOG[acct].map(function (r) { return makeItem(r[0], r[1], r[2]); }));
     });
@@ -2021,10 +2077,56 @@ function bindFileDrop($drop, key) {
          .on('drop', function (e) { e.preventDefault(); add(e.originalEvent.dataTransfer.files); });
 }
 
+// ── Store for the order ──────────────────────────────────────────────────────
+// NEXCOM: the rep's store list (nexcom-locations.js). AAFES: the 7-digit facility
+// ID, checked against the same published list the AAFES order pages use.
+var AAFES_FACILITY_CSV = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vR4ok_T7hRYQIVqTZ9y6D2MP8t6aPl3sJ-WhDwAkbCkU_RZBf-dsxLAnbrfOE8RfyrmtZosH6ksRDRq/pub?gid=1286697641&single=true&output=csv';
+var aafesFacilities = null, aafesStore = null;
+function selectedStore() {
+    if (PROGRAM === 'AAFES') return aafesStore;
+    return window.NexcomLocations ? NexcomLocations.getSelected() : null;
+}
+function buildAafesStore() {
+    $('#storeGroup').html(
+        '<div class="loc-field"><label for="aafesFacility">Facility ID <span class="required">*</span></label>' +
+        '<input type="text" id="aafesFacility" class="loc-input" inputmode="numeric" maxlength="7" placeholder="7-digit facility ID" autocomplete="off">' +
+        '<div class="field-hint" id="aafesFacilityHint">The store\u2019s 7-digit AAFES facility ID.</div></div>' +
+        '<input type="hidden" id="facilityId"><input type="hidden" id="locationName">');
+    $.ajax({ url: AAFES_FACILITY_CSV, method: 'GET', dataType: 'text', timeout: 15000 })
+        .done(function (csv) {
+            aafesFacilities = {};
+            csv.split(/\r?\n/).slice(1).forEach(function (line) {
+                var c = parseCSVRow(line), id = (c[0] || '').trim(), name = (c[2] || '').trim();
+                if (/^\d{7}$/.test(id) && name) aafesFacilities[id] = name;
+            });
+            $('#aafesFacility').trigger('input');
+        })
+        .fail(function () { aafesFacilities = null; $('#aafesFacilityHint').text('Couldn\u2019t load the store list. The facility ID is checked when you submit.'); });
+    $(document).on('input', '#aafesFacility', function () {
+        var v = $(this).val().replace(/\D/g, '').slice(0, 7), $h = $('#aafesFacilityHint');
+        if (v !== $(this).val()) $(this).val(v);
+        var name = aafesFacilities && aafesFacilities[v];
+        aafesStore = v.length === 7 && (name || !aafesFacilities) ? { shipTo: v, name: name || ('Facility ' + v) } : null;
+        $('#facilityId').val(aafesStore ? v : ''); $('#locationName').val(aafesStore ? aafesStore.name : '');
+        $(this).toggleClass('confirmed', !!(aafesStore && name)).toggleClass('invalid', v.length === 7 && !aafesStore);
+        $h.css('color', v.length === 7 && !aafesStore ? 'var(--error, #c62828)' : '')
+          .text(v.length < 7 ? 'The store\u2019s 7-digit AAFES facility ID.' : name ? '\u2713 ' + name : aafesFacilities ? 'That facility ID isn\u2019t on the AAFES store list.' : 'The facility ID is checked when you submit.');
+        if (aafesStore) {
+            $('#storeGroup').removeClass('field-error-group');
+            if (name && !$.trim($('#institution').val())) $('#institution').val(name);
+        }
+        updateOrderSummary();
+    });
+}
+
 // ── Order: quantities by size ────────────────────────────────────────────────
 // Sizes, RINs and unit costs come from RIN_DATA (the order template). An item
 // not in the template gets one quantity box and no price.
 function orderSizes(style) {
+    if (AAFES_COLOR_KEY[style]) {   // AAFES: S–2XL at one price per garment (from ArtOrders.gs; blank until it's set)
+        var ai = (ORDER_CFG.aafesItems || {})[style] || {};
+        return AAFES_SIZES.map(function (sz) { return { size: sz, rin: '', cost: ai.cost == null ? null : Number(ai.cost), vs: style }; });
+    }
     var d = RIN_DATA[style];
     if (!d || !d.r.length) return [{ size: '', rin: '', cost: null, vs: style }];
     return d.r.map(function (x) { return { size: x[0], rin: x[1] || '', cost: x[2], vs: x[3] || style }; });
@@ -2127,7 +2229,7 @@ function orderTotals() {
     return { qty: qty, cost: Math.round(cost * 100) / 100, priced: priced };
 }
 function updateOrderSummary() {
-    var t = orderTotals(), loc = window.NexcomLocations && NexcomLocations.getSelected();
+    var t = orderTotals(), loc = selectedStore();
     var b = $('#beginShip').val(), e = $('#shipBy').val();
     $('#sumQty').text(t.qty);
     $('#orderSum').html(
@@ -2239,7 +2341,7 @@ function validate() {
         $c.find('.js-loc').each(function (li) {
             need($(this), 'Sketch ' + n + ': print location ' + (li + 1));
             var v = $(this).val();
-            if (v && locs.indexOf(v) !== -1) { $(this).addClass('field-error'); errors.push('Sketch ' + n + ': the two locations must be different'); }
+            if (v && locs.indexOf(v) !== -1) { $(this).addClass('field-error'); errors.push('Sketch ' + n + ': each print location must be different'); }
             locs.push(v);
         });
         var picked = [], badInk = false, artistInks = inkModeOf($c) === 'artist';
@@ -2255,6 +2357,10 @@ function validate() {
             $c.find('.js-ink.req').each(function () { if (!$(this).data('ink')) $(this).addClass('field-error'); });
             errors.push('Sketch ' + n + ': choose ' + (tier.minInks === tier.maxInks ? tier.maxInks : 'at least ' + tier.minInks) +
                 ' ink color' + (tier.minInks > 1 ? 's' : '') + ' for this price point, or choose Artist\u2019s choice');
+        }
+        if (PROGRAM === 'AAFES' && !tier && !artistInks && artTypeOf($c) !== 'inks' && !picked.length && !badInk) {
+            $c.find('.js-ink').first().addClass('field-error');
+            errors.push('Sketch ' + n + ': choose at least one ink color, or choose Artist\u2019s choice');
         }
         if (artTypeOf($c) !== 'inks') need($c.find('.js-desc'), 'Sketch ' + n + ': description');
 
@@ -2295,8 +2401,9 @@ function validate() {
     });
 
     // Order
-    var loc = window.NexcomLocations && NexcomLocations.getSelected();
-    if (!loc) { $('#storeGroup').addClass('field-error-group'); $('#locSearch').addClass('invalid'); errors.push('Order: pick the store from your list'); }
+    var loc = selectedStore();
+    if (!loc) { $('#storeGroup').addClass('field-error-group'); $('#locSearch, #aafesFacility').addClass('invalid');
+        errors.push(PROGRAM === 'AAFES' ? 'Order: enter the store\u2019s 7-digit facility ID' : 'Order: pick the store from your list'); }
     var bv = $('#beginShip').val(), ev = $('#shipBy').val();
     if (!bv) { $('#beginShip').addClass('field-error'); errors.push('Order: begin ship date'); }
     else if (state.estShipDate && bv < isoDate(state.estShipDate)) { $('#beginShip').addClass('field-error'); errors.push('Order: the begin ship date can\u2019t be before ' + state.estShip); }
@@ -2414,7 +2521,7 @@ function buildPayload() {
         fileObjs: state.files.general,
         sketches: sketches,
         order: (function () {
-            var loc = window.NexcomLocations && NexcomLocations.getSelected();
+            var loc = selectedStore();
             return { facilityId: loc ? loc.shipTo : $('#facilityId').val(), locationName: loc ? loc.name : $('#locationName').val(),
                      beginShipDate: $('#beginShip').val(), shipByDate: $('#shipBy').val(), lines: lines };
         })()

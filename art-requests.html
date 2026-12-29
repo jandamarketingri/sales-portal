@@ -396,7 +396,7 @@ function renderListShell(r) {
     var support = !!r.user.isSupport && !staff;   // Sales Support: sees every request, doesn't submit them
     var h = '<div class="page-head"><div>' +
         '<div class="page-title">🎨 Art Requests</div>' +
-        '<div class="page-subtitle">' + (artistOnly ? 'Art requests assigned to you, newest activity first.' : (staff || support) ? 'Every NEXCOM art request, newest activity first.' : 'Your NEXCOM art requests, newest activity first.') + '</div></div>' +
+        '<div class="page-subtitle">' + (artistOnly ? 'Art requests assigned to you, newest activity first.' : (staff || support) ? 'Every art request (NEXCOM and AAFES), newest activity first.' : 'Your art requests, newest activity first.') + '</div></div>' +
         '<div class="btn-row">' + (r.user.isArtAdmin ? '<a class="btn-secondary" href="art-board.html">📊 Art Board</a>' : '') +
         (artistOnly || support ? '' : '<a class="btn-primary" href="art-request.html">+ New request</a>') + '</div></div>';
     h += '<div class="tabs" id="tabs"></div>';
